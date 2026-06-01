@@ -1,0 +1,704 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <title>Nexus Finance | AI Tracker (ZAR)</title>
+  <!-- Google Fonts + Icons + Chart.js -->
+  <link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,300;14..32,400;14..32,500;14..32,600;14..32,700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      background: radial-gradient(circle at 20% 30%, #0b1120, #03060f);
+      font-family: 'Inter', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+      height: 100vh;
+      overflow: hidden;
+      color: #eef2ff;
+    }
+
+    .app-layout {
+      display: flex;
+      flex-direction: column;
+      height: 100vh;
+      width: 100%;
+    }
+
+    /* glass header */
+    .studio-header {
+      background: rgba(15, 25, 45, 0.75);
+      backdrop-filter: blur(16px);
+      border-bottom: 1px solid rgba(72, 120, 255, 0.25);
+      padding: 0.85rem 2rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 1rem;
+      box-shadow: 0 4px 20px rgba(0, 0, 0, 0.2);
+      z-index: 10;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .logo-badge {
+      background: linear-gradient(135deg, #10b981, #14b8a6);
+      width: 38px;
+      height: 38px;
+      border-radius: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 700;
+      font-size: 1.3rem;
+      box-shadow: 0 8px 14px -6px rgba(16, 185, 129, 0.3);
+    }
+
+    .title h1 {
+      font-size: 1.4rem;
+      font-weight: 600;
+      letter-spacing: -0.3px;
+      background: linear-gradient(135deg, #ffffff, #b9d0ff);
+      background-clip: text;
+      -webkit-background-clip: text;
+      color: transparent;
+    }
+
+    .title p {
+      font-size: 0.7rem;
+      opacity: 0.7;
+      margin-top: 2px;
+    }
+
+    .header-note {
+      background: rgba(16, 185, 129, 0.12);
+      padding: 0.4rem 1rem;
+      border-radius: 60px;
+      font-size: 0.75rem;
+      border: 1px solid rgba(16, 185, 129, 0.3);
+      backdrop-filter: blur(4px);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    /* main dashboard */
+    .dashboard-main {
+      flex: 1;
+      overflow-y: auto;
+      padding: 1.5rem 2rem;
+      scrollbar-width: thin;
+    }
+
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+      gap: 1.5rem;
+      margin-bottom: 2rem;
+    }
+
+    .stat-card {
+      background: rgba(18, 28, 40, 0.7);
+      backdrop-filter: blur(12px);
+      border-radius: 28px;
+      padding: 1.2rem 1.5rem;
+      border: 1px solid rgba(72, 120, 255, 0.2);
+      transition: all 0.2s;
+      box-shadow: 0 8px 20px rgba(0,0,0,0.2);
+    }
+
+    .stat-number {
+      font-size: 2.4rem;
+      font-weight: 700;
+      letter-spacing: -1px;
+      color: white;
+    }
+
+    .income-text { color: #34d399; }
+    .expense-text { color: #f87171; }
+    .balance-text { color: #60a5fa; }
+
+    .action-bar {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 1.8rem;
+      gap: 1rem;
+    }
+
+    .reset-btn {
+      background: linear-gradient(95deg, #dc2626, #b91c1c);
+      box-shadow: 0 2px 10px rgba(220,38,38,0.3);
+    }
+
+    .form-card {
+      background: rgba(12, 20, 30, 0.6);
+      backdrop-filter: blur(8px);
+      border-radius: 28px;
+      border: 1px solid rgba(72, 120, 255, 0.2);
+      padding: 1.3rem 1.8rem;
+      margin-bottom: 2rem;
+    }
+
+    .form-grid {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 1rem;
+      align-items: flex-end;
+    }
+    .input-field {
+      flex: 1;
+      min-width: 140px;
+    }
+    .input-field label {
+      display: block;
+      font-size: 0.7rem;
+      margin-bottom: 0.3rem;
+      opacity: 0.7;
+    }
+    .input-field input, .input-field select {
+      width: 100%;
+      background: rgba(0,0,0,0.5);
+      border: 1px solid #2d3a5e;
+      border-radius: 40px;
+      padding: 0.65rem 1rem;
+      color: white;
+      font-family: 'Inter', monospace;
+      font-size: 0.85rem;
+      outline: none;
+    }
+    .input-field input:focus, .input-field select:focus {
+      border-color: #10b981;
+      box-shadow: 0 0 0 2px rgba(16,185,129,0.2);
+    }
+    .add-btn {
+      background: linear-gradient(95deg, #10b981, #14b8a6);
+      padding: 0.65rem 1.5rem;
+      border-radius: 40px;
+      font-weight: 600;
+      margin-top: 1.2rem;
+    }
+    button {
+      background: linear-gradient(95deg, #10b981, #14b8a6);
+      border: none;
+      padding: 0.5rem 1.2rem;
+      border-radius: 40px;
+      font-weight: 500;
+      color: white;
+      cursor: pointer;
+      transition: 0.1s;
+    }
+    .two-columns {
+      display: grid;
+      grid-template-columns: 1.5fr 1fr;
+      gap: 1.8rem;
+      margin-top: 0.5rem;
+    }
+    .transactions-panel {
+      background: rgba(8, 16, 26, 0.5);
+      border-radius: 28px;
+      border: 1px solid rgba(72, 120, 255, 0.2);
+      padding: 1.2rem;
+      backdrop-filter: blur(4px);
+    }
+    .transactions-list {
+      max-height: 380px;
+      overflow-y: auto;
+      margin-top: 1rem;
+    }
+    .transaction-item {
+      background: rgba(255,255,255,0.03);
+      border-radius: 20px;
+      padding: 0.8rem 1rem;
+      margin-bottom: 0.7rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-left: 3px solid;
+    }
+    .transaction-income { border-left-color: #34d399; }
+    .transaction-expense { border-left-color: #f87171; }
+    .tx-amount {
+      font-weight: 700;
+      font-size: 1.1rem;
+    }
+    .income-amount { color: #34d399; }
+    .expense-amount { color: #f87171; }
+    .tx-actions button {
+      background: transparent;
+      box-shadow: none;
+      padding: 0.3rem 0.6rem;
+      font-size: 0.75rem;
+    }
+    .chart-container {
+      background: rgba(8, 16, 26, 0.5);
+      border-radius: 28px;
+      border: 1px solid rgba(72, 120, 255, 0.2);
+      padding: 1rem;
+    }
+    canvas { max-height: 260px; width: 100%; }
+
+    /* AI Assistant Floating Widget */
+    .ai-assistant {
+      position: fixed;
+      bottom: 90px;
+      right: 24px;
+      z-index: 1000;
+    }
+    .ai-toggle {
+      width: 56px;
+      height: 56px;
+      background: linear-gradient(145deg, #1e2a47, #0f172a);
+      border-radius: 32px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      box-shadow: 0 8px 20px rgba(0,0,0,0.4);
+      border: 1px solid rgba(16, 185, 129, 0.5);
+      transition: 0.2s;
+    }
+    .ai-toggle i {
+      font-size: 1.8rem;
+      color: #10b981;
+    }
+    .ai-panel {
+      position: absolute;
+      bottom: 70px;
+      right: 0;
+      width: 360px;
+      background: rgba(12, 20, 32, 0.96);
+      backdrop-filter: blur(24px);
+      border-radius: 28px;
+      border: 1px solid rgba(72, 120, 255, 0.5);
+      box-shadow: 0 20px 35px rgba(0,0,0,0.5);
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      transition: all 0.2s;
+      transform-origin: bottom right;
+    }
+    .ai-header {
+      padding: 1rem 1.2rem;
+      background: rgba(16, 185, 129, 0.15);
+      border-bottom: 1px solid rgba(72,120,255,0.3);
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: 600;
+    }
+    .ai-messages {
+      height: 320px;
+      overflow-y: auto;
+      padding: 1rem;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    .message {
+      max-width: 85%;
+      padding: 0.6rem 1rem;
+      border-radius: 20px;
+      font-size: 0.85rem;
+      line-height: 1.4;
+    }
+    .user-msg {
+      align-self: flex-end;
+      background: #10b981;
+      color: white;
+      border-bottom-right-radius: 4px;
+    }
+    .ai-msg {
+      align-self: flex-start;
+      background: rgba(255,255,255,0.1);
+      border-bottom-left-radius: 4px;
+      color: #e2e8f0;
+    }
+    .ai-input-area {
+      display: flex;
+      gap: 8px;
+      padding: 1rem;
+      border-top: 1px solid rgba(255,255,255,0.1);
+      background: rgba(0,0,0,0.3);
+    }
+    .ai-input-area input {
+      flex: 1;
+      background: #0f172a;
+      border: 1px solid #334155;
+      border-radius: 40px;
+      padding: 0.6rem 1rem;
+      color: white;
+      outline: none;
+    }
+    .ai-input-area button {
+      padding: 0.5rem 1rem;
+      background: #10b981;
+    }
+    .hidden-panel {
+      display: none;
+    }
+    .attachment-panel {
+      background: rgba(10, 18, 28, 0.9);
+      backdrop-filter: blur(20px);
+      border-top: 1px solid rgba(72, 120, 255, 0.4);
+      padding: 0.85rem 2rem;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+      font-size: 0.9rem;
+    }
+    .attach-controls {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 12px;
+      flex: 2;
+    }
+    .input-group {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      background: rgba(0, 0, 0, 0.5);
+      padding: 0.3rem 1rem;
+      border-radius: 60px;
+      border: 1px solid rgba(72, 120, 255, 0.4);
+    }
+    .input-group input {
+      background: transparent;
+      border: none;
+      padding: 0.5rem 0;
+      color: white;
+      outline: none;
+      min-width: 200px;
+    }
+    .attachment-preview {
+      background: rgba(0, 0, 0, 0.5);
+      border-radius: 60px;
+      padding: 0.3rem 1.2rem;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+    @media (max-width: 860px) {
+      .dashboard-main { padding: 1rem; }
+      .two-columns { grid-template-columns: 1fr; }
+      .form-grid { flex-direction: column; }
+      .ai-panel { width: 300px; right: 0; bottom: 70px; }
+      .ai-assistant { bottom: 80px; right: 16px; }
+    }
+  </style>
+</head>
+<body>
+<div class="app-layout">
+  <header class="studio-header">
+    <div class="brand">
+      <div class="logo-badge">🇿🇦</div>
+      <div class="title">
+        <h1>Nexus Finance (ZAR)</h1>
+        <p>AI-powered · Rand tracker</p>
+      </div>
+    </div>
+    <div class="header-note">
+      <i>🤖</i> <span>AI Assistant ready · smart insights</span>
+    </div>
+  </header>
+
+  <main class="dashboard-main">
+    <div class="stats-grid">
+      <div class="stat-card">
+        <div class="stat-label"><i class="fas fa-wallet"></i> Total Balance</div>
+        <div class="stat-number balance-text" id="balanceDisplay">R0.00</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label"><i class="fas fa-arrow-up"></i> Total Income</div>
+        <div class="stat-number income-text" id="incomeDisplay">R0.00</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label"><i class="fas fa-arrow-down"></i> Total Expenses</div>
+        <div class="stat-number expense-text" id="expenseDisplay">R0.00</div>
+      </div>
+    </div>
+
+    <div class="action-bar">
+      <button id="resetAllBtn" class="reset-btn"><i class="fas fa-trash-alt"></i> RESET ALL → ZERO (R)</button>
+      <div style="font-size:0.7rem; background:#0f1824; padding:0.3rem 1rem; border-radius:30px;">
+        <i class="fas fa-robot"></i> AI insights active
+      </div>
+    </div>
+
+    <div class="form-card">
+      <div class="form-grid">
+        <div class="input-field"><label>DESCRIPTION</label><input type="text" id="descInput" placeholder="E.g., Salary, Shopping"></div>
+        <div class="input-field"><label>AMOUNT (R)</label><input type="number" id="amountInput" placeholder="0.00" step="0.01"></div>
+        <div class="input-field"><label>TYPE</label><select id="typeSelect"><option value="income">💰 Income</option><option value="expense">📉 Expense</option></select></div>
+        <div class="input-field"><label>CATEGORY</label><select id="categorySelect"><option value="Food">🍔 Food</option><option value="Transport">🚗 Transport</option><option value="Entertainment">🎬 Entertainment</option><option value="Bills">💡 Bills</option><option value="Shopping">🛍️ Shopping</option><option value="Other">📦 Other</option></select></div>
+        <div class="input-field"><label>DATE</label><input type="date" id="dateInput"></div>
+        <div><button id="addTransactionBtn" class="add-btn"><i class="fas fa-plus-circle"></i> Add entry</button></div>
+      </div>
+      <div id="editModeIndicator" style="font-size:0.7rem; margin-top:8px; color:#10b981; display:none;">✏️ Editing mode — update changes</div>
+    </div>
+
+    <div class="two-columns">
+      <div class="transactions-panel">
+        <div style="display:flex; justify-content:space-between;"><strong><i class="fas fa-list-ul"></i> Transactions (ZAR)</strong><span id="txCount">0 entries</span></div>
+        <div id="transactionsList" class="transactions-list"><div style="text-align:center; padding:2rem; opacity:0.5;">Add your first transaction</div></div>
+      </div>
+      <div class="chart-container">
+        <strong><i class="fas fa-chart-pie"></i> Expenses by category (R)</strong>
+        <canvas id="expenseChart" width="400" height="300"></canvas>
+        <div id="chartEmptyMsg" class="empty-chart-note" style="display:none; text-align:center; font-size:0.8rem;">No expense data yet</div>
+      </div>
+    </div>
+  </main>
+
+  <!-- AI Assistant Floating Widget -->
+  <div class="ai-assistant">
+    <div class="ai-toggle" id="aiToggleBtn">
+      <i class="fas fa-robot"></i>
+    </div>
+    <div class="ai-panel hidden-panel" id="aiPanel">
+      <div class="ai-header">
+        <i class="fas fa-brain" style="color:#10b981"></i> <span>Nexus AI Financial Assistant</span>
+        <i class="fas fa-times" id="closeAiPanel" style="margin-left:auto; cursor:pointer;"></i>
+      </div>
+      <div class="ai-messages" id="aiMessages">
+        <div class="message ai-msg">👋 Hey! I'm your AI finance assistant. Ask me about your spending, get budgeting tips, or just say hello. I analyze your transactions in real time.</div>
+        <div class="message ai-msg">💡 Tip: try "How much on Food?" or "Advice for saving".</div>
+      </div>
+      <div class="ai-input-area">
+        <input type="text" id="aiUserInput" placeholder="Ask me anything about your finances...">
+        <button id="sendAiMsg"><i class="fas fa-paper-plane"></i></button>
+      </div>
+    </div>
+  </div>
+
+  <!-- attachment panel (original style) -->
+  <footer class="attachment-panel">
+    <div class="attach-controls">
+      <div class="attach-label"><span>📎</span> <span>ATTACHMENT LINK</span></div>
+      <div class="input-group"><input type="text" id="attachUrlInput" placeholder="Paste any URL (document, image, drive…)" spellcheck="false"></div>
+      <div class="input-group"><input type="text" id="linkTextInput" placeholder="Link label" value="📄 Attachment"></div>
+      <button id="updateLinkBtn"><span>🔗</span> Set link</button>
+    </div>
+    <div class="attachment-preview" id="attachmentPreviewArea">
+      <div class="preview-text"><span>🔖 Active:</span></div>
+      <div id="dynamicLinkDisplay" class="active-link"><span>⚡</span><span id="linkPlaceholderText">No attachment yet</span></div>
+      <button id="clearLinkBtn" class="clear-link" style="display: none;">✖ Clear</button>
+    </div>
+  </footer>
+</div>
+
+<script>
+  // ======================= FINANCE TRACKER - ZAR CURRENCY =======================
+  let transactions = [];
+  let expenseChart = null;
+  let currentEditId = null;
+
+  // DOM elements
+  const balanceEl = document.getElementById('balanceDisplay');
+  const incomeEl = document.getElementById('incomeDisplay');
+  const expenseEl = document.getElementById('expenseDisplay');
+  const transactionsContainer = document.getElementById('transactionsList');
+  const txCountSpan = document.getElementById('txCount');
+  const descInput = document.getElementById('descInput');
+  const amountInput = document.getElementById('amountInput');
+  const typeSelect = document.getElementById('typeSelect');
+  const categorySelect = document.getElementById('categorySelect');
+  const dateInput = document.getElementById('dateInput');
+  const addBtn = document.getElementById('addTransactionBtn');
+  const resetAllBtn = document.getElementById('resetAllBtn');
+  const editIndicator = document.getElementById('editModeIndicator');
+
+  function setDefaultDate() { if (!dateInput.value) dateInput.value = new Date().toISOString().split('T')[0]; }
+  setDefaultDate();
+
+  function loadTransactions() {
+    const stored = localStorage.getItem('nexus_finance_zar');
+    if (stored) transactions = JSON.parse(stored);
+    else {
+      // demo data with R values
+      transactions = [
+        { id: Date.now()+1, description: "Salary", amount: 18500, type: "income", category: "Salary", date: new Date().toISOString().split('T')[0] },
+        { id: Date.now()+2, description: "Checkers Groceries", amount: 1240, type: "expense", category: "Food", date: new Date().toISOString().split('T')[0] },
+        { id: Date.now()+3, description: "Uber", amount: 350, type: "expense", category: "Transport", date: new Date().toISOString().split('T')[0] },
+        { id: Date.now()+4, description: "Showmax", amount: 99, type: "expense", category: "Entertainment", date: new Date().toISOString().split('T')[0] }
+      ];
+    }
+    updateDashboard();
+  }
+  function saveTransactions() { localStorage.setItem('nexus_finance_zar', JSON.stringify(transactions)); }
+
+  function formatZAR(amount) { return `R${amount.toFixed(2)}`; }
+
+  function updateTotals() {
+    let totalIncome = 0, totalExpense = 0;
+    transactions.forEach(tx => { if(tx.type === 'income') totalIncome += tx.amount; else totalExpense += tx.amount; });
+    const balance = totalIncome - totalExpense;
+    balanceEl.innerText = formatZAR(balance);
+    incomeEl.innerText = formatZAR(totalIncome);
+    expenseEl.innerText = formatZAR(totalExpense);
+    txCountSpan.innerText = `${transactions.length} entries`;
+    return { totalIncome, totalExpense };
+  }
+
+  function renderTransactions() {
+    if (!transactionsContainer) return;
+    if (transactions.length === 0) { transactionsContainer.innerHTML = `<div style="text-align:center; padding:2rem; opacity:0.5;">✨ No transactions — add or reset to zero</div>`; return; }
+    transactionsContainer.innerHTML = '';
+    [...transactions].reverse().forEach(tx => {
+      const itemDiv = document.createElement('div');
+      itemDiv.className = `transaction-item ${tx.type === 'income' ? 'transaction-income' : 'transaction-expense'}`;
+      itemDiv.innerHTML = `
+        <div><div class="tx-desc" style="font-weight:600;">${escapeHtml(tx.description)}</div><div style="font-size:0.7rem; opacity:0.6;">${tx.category || '—'} • ${tx.date || '—'}</div></div>
+        <div style="display:flex; align-items:center; gap:12px;">
+          <div class="tx-amount ${tx.type === 'income' ? 'income-amount' : 'expense-amount'}">${tx.type === 'income' ? '+' : '-'} ${formatZAR(tx.amount)}</div>
+          <div class="tx-actions"><button class="edit-tx" data-id="${tx.id}"><i class="fas fa-edit"></i></button><button class="delete-tx" data-id="${tx.id}"><i class="fas fa-trash"></i></button></div>
+        </div>`;
+      transactionsContainer.appendChild(itemDiv);
+    });
+    document.querySelectorAll('.edit-tx').forEach(btn => btn.addEventListener('click', (e) => startEditTransaction(parseInt(btn.dataset.id))));
+    document.querySelectorAll('.delete-tx').forEach(btn => btn.addEventListener('click', (e) => deleteTransactionById(parseInt(btn.dataset.id))));
+  }
+  function escapeHtml(str) { return str.replace(/[&<>]/g, function(m){ return { '&':'&amp;', '<':'&lt;', '>':'&gt;' }[m]; }); }
+
+  function updateChart() {
+    const expenseMap = {};
+    const labels = ['Food', 'Transport', 'Entertainment', 'Bills', 'Shopping', 'Other'];
+    transactions.forEach(tx => { if(tx.type === 'expense') { let cat = tx.category || 'Other'; if(!labels.includes(cat)) cat='Other'; expenseMap[cat] = (expenseMap[cat]||0) + tx.amount; } });
+    const data = labels.map(l => expenseMap[l] || 0);
+    const totalExp = data.reduce((a,b)=>a+b,0);
+    const emptyMsg = document.getElementById('chartEmptyMsg');
+    if(totalExp === 0) { emptyMsg.style.display = 'block'; if(expenseChart) expenseChart.data.datasets[0].data = data.map(()=>0); expenseChart?.update(); return; }
+    else emptyMsg.style.display = 'none';
+    if(expenseChart) { expenseChart.data.datasets[0].data = data; expenseChart.update(); }
+    else {
+      const ctx = document.getElementById('expenseChart').getContext('2d');
+      expenseChart = new Chart(ctx, { type: 'doughnut', data: { labels: labels, datasets: [{ data: data, backgroundColor: ['#10b981','#3b82f6','#f59e0b','#ef4444','#8b5cf6','#ec489a'], borderWidth:0 }] }, options: { responsive: true, maintainAspectRatio: true, plugins: { legend: { position: 'bottom', labels: { color: '#cbd5e1' } } } } });
+    }
+  }
+
+  function updateDashboard() { updateTotals(); renderTransactions(); updateChart(); saveTransactions(); }
+
+  function addOrUpdateTransaction() {
+    const desc = descInput.value.trim();
+    const amount = parseFloat(amountInput.value);
+    const type = typeSelect.value;
+    let category = categorySelect.value;
+    const date = dateInput.value || new Date().toISOString().split('T')[0];
+    if(!desc) { alert("Please enter description"); return; }
+    if(isNaN(amount) || amount <= 0) { alert("Enter valid positive amount (R)"); return; }
+    if(type === 'income' && category === 'Other') category = 'Salary';
+    if(currentEditId !== null) {
+      const idx = transactions.findIndex(t => t.id === currentEditId);
+      if(idx !== -1) { transactions[idx] = { ...transactions[idx], description: desc, amount, type, category, date }; currentEditId = null; editIndicator.style.display = 'none'; addBtn.innerHTML = '<i class="fas fa-plus-circle"></i> Add entry'; }
+    } else { transactions.push({ id: Date.now(), description: desc, amount, type, category, date }); }
+    descInput.value = ''; amountInput.value = ''; typeSelect.value = 'income'; categorySelect.value = 'Food'; setDefaultDate();
+    updateDashboard();
+  }
+  function startEditTransaction(id) { const tx = transactions.find(t => t.id === id); if(tx) { descInput.value = tx.description; amountInput.value = tx.amount; typeSelect.value = tx.type; categorySelect.value = tx.category; dateInput.value = tx.date; currentEditId = id; editIndicator.style.display = 'block'; addBtn.innerHTML = '<i class="fas fa-sync-alt"></i> Update transaction'; window.scrollTo({ top: 0, behavior: 'smooth' }); } }
+  function deleteTransactionById(id) { transactions = transactions.filter(t => t.id !== id); if(currentEditId === id) { currentEditId = null; editIndicator.style.display = 'none'; addBtn.innerHTML = '<i class="fas fa-plus-circle"></i> Add entry'; descInput.value = ''; amountInput.value = ''; typeSelect.value = 'income'; categorySelect.value = 'Food'; setDefaultDate(); } updateDashboard(); }
+
+  function resetAllToZero() { if(confirm("⚠️ RESET ALL TO ZERO (R0.00): This will delete every transaction. Continue?")) { transactions = []; currentEditId = null; editIndicator.style.display = 'none'; addBtn.innerHTML = '<i class="fas fa-plus-circle"></i> Add entry'; descInput.value = ''; amountInput.value = ''; setDefaultDate(); updateDashboard(); if(expenseChart) expenseChart.data.datasets[0].data = [0,0,0,0,0,0]; expenseChart?.update(); document.getElementById('chartEmptyMsg').style.display = 'block'; } }
+
+  addBtn.addEventListener('click', addOrUpdateTransaction);
+  resetAllBtn.addEventListener('click', resetAllToZero);
+  loadTransactions();
+
+  // ======================= AI ASSISTANT (Smart insights & Q&A) =======================
+  const aiToggle = document.getElementById('aiToggleBtn');
+  const aiPanel = document.getElementById('aiPanel');
+  const closeAi = document.getElementById('closeAiPanel');
+  const sendBtn = document.getElementById('sendAiMsg');
+  const aiInput = document.getElementById('aiUserInput');
+  const aiMessagesDiv = document.getElementById('aiMessages');
+
+  function addAIMessage(text, isUser = false) {
+    const msgDiv = document.createElement('div');
+    msgDiv.className = `message ${isUser ? 'user-msg' : 'ai-msg'}`;
+    msgDiv.innerHTML = text.replace(/\n/g, '<br>');
+    aiMessagesDiv.appendChild(msgDiv);
+    aiMessagesDiv.scrollTop = aiMessagesDiv.scrollHeight;
+  }
+
+  function getSpendingSummary() {
+    let expenseByCat = {};
+    let totalExp = 0, totalInc = 0;
+    transactions.forEach(tx => {
+      if(tx.type === 'expense') { expenseByCat[tx.category] = (expenseByCat[tx.category] || 0) + tx.amount; totalExp += tx.amount; }
+      else totalInc += tx.amount;
+    });
+    return { expenseByCat, totalExp, totalInc, totalTx: transactions.length };
+  }
+
+  function generateAIResponse(userMsg) {
+    const lower = userMsg.toLowerCase();
+    const { expenseByCat, totalExp, totalInc, totalTx } = getSpendingSummary();
+    const balance = totalInc - totalExp;
+    if(lower.includes('hello') || lower.includes('hi') || lower.includes('hey')) return "👋 Hello! I'm your AI finance coach. Ask about your spending, categories, or saving tips!";
+    if(lower.includes('how much') || lower.includes('spent on')) {
+      for(let cat in expenseByCat) {
+        if(lower.includes(cat.toLowerCase())) return `📊 You spent ${formatZAR(expenseByCat[cat])} on ${cat}. ${expenseByCat[cat] > 0 ? 'Consider budgeting if needed.' : 'No expenses in that category.'}`;
+      }
+      if(lower.includes('food')) return `🍽️ Food expenses: ${formatZAR(expenseByCat['Food'] || 0)}. Try meal prepping to save up to 20%!`;
+      if(lower.includes('transport')) return `🚗 Transport: ${formatZAR(expenseByCat['Transport'] || 0)}. Carpool or public transport could reduce costs.`;
+      return `💰 Total expenses: ${formatZAR(totalExp)}. Your top category is ${Object.keys(expenseByCat).reduce((a,b)=> (expenseByCat[a] > expenseByCat[b] ? a : b), 'None') || 'none'}.`;
+    }
+    if(lower.includes('advice') || lower.includes('tip') || lower.includes('save')) {
+      if(totalExp > totalInc * 0.7) return "⚠️ You're spending over 70% of your income. Try the 50/30/20 rule: 50% needs, 30% wants, 20% savings.";
+      if(expenseByCat['Food'] > 2000) return "🥑 Your food spending is high. Try setting a monthly grocery limit and stick to a list.";
+      return "💡 Smart saving tip: Automate 10% of your income to a savings account. Small daily cuts can add up!";
+    }
+    if(lower.includes('balance') || lower.includes('net')) return `💵 Your current balance is ${formatZAR(balance)}. Total income: ${formatZAR(totalInc)}, expenses: ${formatZAR(totalExp)}.`;
+    if(lower.includes('income')) return `📈 Total income recorded: ${formatZAR(totalInc)}. Great work! Try to increase savings rate.`;
+    if(lower.includes('reset') || lower.includes('clear')) return "⚠️ Use the red 'RESET ALL → ZERO' button to delete all transactions. This action cannot be undone.";
+    return `🤖 I see ${totalTx} transactions. Ask me: "How much on Food?" or "Advice for saving" or "What's my balance?". I analyze in ZAR.`;
+  }
+
+  function processAIQuery() {
+    const query = aiInput.value.trim();
+    if(!query) return;
+    addAIMessage(query, true);
+    const response = generateAIResponse(query);
+    setTimeout(() => addAIMessage(response, false), 200);
+    aiInput.value = '';
+  }
+  sendBtn.addEventListener('click', processAIQuery);
+  aiInput.addEventListener('keypress', (e) => { if(e.key === 'Enter') processAIQuery(); });
+  aiToggle.addEventListener('click', () => { aiPanel.classList.toggle('hidden-panel'); });
+  closeAi.addEventListener('click', () => { aiPanel.classList.add('hidden-panel'); });
+  
+  // ======================= ATTACHMENT PANEL (preserved fully functional) =======================
+  (function attachment() {
+    const urlInp = document.getElementById('attachUrlInput'), textInp = document.getElementById('linkTextInput'), updBtn = document.getElementById('updateLinkBtn'), clearAttach = document.getElementById('clearLinkBtn'), dynamicDiv = document.getElementById('dynamicLinkDisplay');
+    function updateDisplay(url, txt) {
+      dynamicDiv.innerHTML = '';
+      if(!url || url.trim() === '') { dynamicDiv.innerHTML = '<span>📎</span><span style="opacity:0.7;">No attachment yet</span>'; clearAttach.style.display = 'none'; return; }
+      let finalUrl = url.trim(); if(!finalUrl.startsWith('http')) finalUrl = 'https://' + finalUrl;
+      const label = (txt && txt.trim()) ? txt.trim() : 'Open attachment';
+      const linkIcon = document.createElement('span'); linkIcon.textContent = '🔗';
+      const anchor = document.createElement('a'); anchor.href = finalUrl; anchor.target = '_blank'; anchor.textContent = label.length > 45 ? label.slice(0,42)+'…' : label;
+      dynamicDiv.appendChild(linkIcon); dynamicDiv.appendChild(anchor);
+      clearAttach.style.display = 'inline-flex';
+    }
+    function setLink() { updateDisplay(urlInp.value, textInp.value); }
+    function clearLink() { urlInp.value = ''; textInp.value = '📄 Attachment'; updateDisplay('', ''); }
+    updBtn.addEventListener('click', setLink);
+    clearAttach.addEventListener('click', clearLink);
+    urlInp.value = ''; textInp.value = '📄 Attachment'; updateDisplay('', '');
+  })();
+</script>
+</body>
+</html>
